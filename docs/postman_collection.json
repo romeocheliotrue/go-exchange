@@ -1,0 +1,1207 @@
+{
+  "info": {
+    "name": "FEA360 API - Local Testing",
+    "description": "Postman collection for testing FEA360 Backend API locally",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:30000"
+    },
+    {
+      "key": "apiBase",
+      "value": "{{baseUrl}}/api/1.0"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenRoot",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenAdmin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenManager",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenProvider",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenCompliance",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authTokenInternalCompliance",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testUserRootEmail",
+      "value": "test-root@fea360.local"
+    },
+    {
+      "key": "testUserRootPassword",
+      "value": "TestRoot123!"
+    },
+    {
+      "key": "testUserAdminEmail",
+      "value": "test-admin@fea360.local"
+    },
+    {
+      "key": "testUserAdminPassword",
+      "value": "TestAdmin123!"
+    },
+    {
+      "key": "testUserManagerEmail",
+      "value": "test-manager@fea360.local"
+    },
+    {
+      "key": "testUserManagerPassword",
+      "value": "TestManager123!"
+    },
+    {
+      "key": "testUserProviderEmail",
+      "value": "test-provider@fea360.local"
+    },
+    {
+      "key": "testUserProviderPassword",
+      "value": "TestProvider123!"
+    },
+    {
+      "key": "testUserUserEmail",
+      "value": "test-user@fea360.local"
+    },
+    {
+      "key": "testUserUserPassword",
+      "value": "TestUser123!"
+    },
+    {
+      "key": "testUserComplianceEmail",
+      "value": "test-compliance@fea360.local"
+    },
+    {
+      "key": "testUserCompliancePassword",
+      "value": "TestCompliance123!"
+    },
+    {
+      "key": "testUserInternalComplianceEmail",
+      "value": "test-internal-compliance@fea360.local"
+    },
+    {
+      "key": "testUserInternalCompliancePassword",
+      "value": "TestInternalCompliance123!"
+    },
+    {
+      "key": "formPaymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "organizationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "copiedFormPaymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "impersonationToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.token) {",
+                  "        pm.collectionVariables.set('authToken', jsonData.token);",
+                  "        console.log('Auth token saved');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@fea360.local\",\n  \"password\": \"Admin12345!\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/auth/login",
+              "host": [
+                "{{apiBase}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "⚠️ **ВНИМАНИЕ:** Пароль должен быть >= 10 символов. Проверьте актуальный пароль в docker-compose.yml или создайте нового админа через API."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Root)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.token) {",
+                  "        pm.collectionVariables.set('authTokenRoot', jsonData.token);",
+                  "        pm.collectionVariables.set('authToken', jsonData.token);",
+                  "        console.log('Root auth token saved');",
+                  "    }",
+                  "}",
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testUserRootEmail}}\",\n  \"password\": \"{{testUserRootPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/auth/login",
+              "host": ["{{apiBase}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login для тестового пользователя с ролью Root (V-05-01: мультироль)"
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.token) {",
+                  "        pm.collectionVariables.set('authTokenManager', jsonData.token);",
+                  "        console.log('Manager auth token saved');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testUserManagerEmail}}\",\n  \"password\": \"{{testUserManagerPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/auth/login",
+              "host": ["{{apiBase}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Provider)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.token) {",
+                  "        pm.collectionVariables.set('authTokenProvider', jsonData.token);",
+                  "        console.log('Provider auth token saved');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testUserProviderEmail}}\",\n  \"password\": \"{{testUserProviderPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/auth/login",
+              "host": ["{{apiBase}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.token) {",
+                  "        pm.collectionVariables.set('authTokenUser', jsonData.token);",
+                  "        console.log('User auth token saved');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testUserUserEmail}}\",\n  \"password\": \"{{testUserUserPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/auth/login",
+              "host": ["{{apiBase}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Account Info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has account data', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('email');",
+                  "    pm.expect(jsonData).to.have.property('roles');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/account",
+              "host": [
+                "{{apiBase}}"
+              ],
+              "path": [
+                "account"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Critical - FormPayment",
+      "item": [
+        {
+          "name": "V-02: Copy Form Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has copied form payment', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('_id');",
+                  "    if (jsonData._id) {",
+                  "        pm.collectionVariables.set('copiedFormPaymentId', jsonData._id);",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('sourceFormId');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/form-payment/{{formPaymentId}}/copy",
+              "host": ["{{apiBase}}"],
+              "path": ["form-payment", "{{formPaymentId}}", "copy"]
+            },
+            "description": "V-02: Копирование заявки с новой суммой. Требует существующую заявку (formPaymentId)."
+          },
+          "response": []
+        },
+        {
+          "name": "V-08: Cancel Form Payment by User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Form payment is canceled', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "    pm.expect(jsonData.status).to.eql('canceled_by_user');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Тестовая отмена заявки\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/form-payment/{{formPaymentId}}/cancel",
+              "host": ["{{apiBase}}"],
+              "path": ["form-payment", "{{formPaymentId}}", "cancel"]
+            },
+            "description": "V-08: Отмена заявки клиентом. Устанавливает статус CANCELED_BY_USER."
+          },
+          "response": []
+        },
+        {
+          "name": "V-23: Check completionDate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Form payment has completionDate if completed', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var finalStatuses = ['completed', 'canceled_by_user', 'canceled_by_manager', 'canceled_by_compliance_officer'];",
+                  "    if (finalStatuses.includes(jsonData.status)) {",
+                  "        pm.expect(jsonData).to.have.property('completionDate');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/form-payment/{{formPaymentId}}",
+              "host": ["{{apiBase}}"],
+              "path": ["form-payment", "{{formPaymentId}}"]
+            },
+            "description": "V-23: Проверка поля completionDate. Должно устанавливаться автоматически при переходе в финальные статусы (COMPLETED, CANCELED_BY_USER, etc.)."
+          },
+          "response": []
+        },
+        {
+          "name": "V-24: Get Archive Documents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is archive file', function () {",
+                  "    pm.response.to.have.header('Content-Type');",
+                  "    pm.response.to.have.header('Content-Disposition');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenManager}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/admin/manager/form-payment/{{formPaymentId}}/archive-documents",
+              "host": ["{{apiBase}}"],
+              "path": ["admin", "manager", "form-payment", "{{formPaymentId}}", "archive-documents"]
+            },
+            "description": "V-24: Получение архива документов завершенной заявки. Архивация автоматически выполняется при переходе в статус COMPLETED."
+          },
+          "response": []
+        },
+        {
+          "name": "V-42: Generate Agent Report (Multiple Invoices)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Report generated successfully', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenManager}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-12-31\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/admin/manager/form-payment/{{formPaymentId}}/generate-agent-report",
+              "host": ["{{apiBase}}"],
+              "path": ["admin", "manager", "form-payment", "{{formPaymentId}}", "generate-agent-report"]
+            },
+            "description": "V-42: Формирование отчета по нескольким инвойсам. Поддерживает массивы инвойсов в заявке."
+          },
+          "response": []
+        },
+        {
+          "name": "V-22: Import Form Payment from Excel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 201', function () {",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Excel файл для импорта заявок"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{apiBase}}/form-payment/import",
+              "host": ["{{apiBase}}"],
+              "path": ["form-payment", "import"]
+            },
+            "description": "V-22: Импорт заявок из Excel файла. Использует ExcelParserService для парсинга."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Form Payment (for testing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData._id) {",
+                  "        pm.collectionVariables.set('formPaymentId', jsonData._id);",
+                  "        console.log('Form payment ID saved: ' + jsonData._id);",
+                  "    }",
+                  "}",
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direction\": \"import\",\n  \"clientCurrency\": \"USD\",\n  \"counterpartyCurrency\": \"RUB\",\n  \"amount\": 50000\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/form-payment",
+              "host": ["{{apiBase}}"],
+              "path": ["form-payment"]
+            },
+            "description": "Вспомогательный запрос для создания заявки для тестирования других операций."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Form Payment",
+      "item": [
+        {
+          "name": "Get Form Payments List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('hasNext');",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/form-payment?page=0&limit=10",
+              "host": [
+                "{{apiBase}}"
+              ],
+              "path": [
+                "form-payment"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Form Payment Count",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/form-payment/count",
+              "host": [
+                "{{apiBase}}"
+              ],
+              "path": [
+                "form-payment",
+                "count"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Medium - Organization & File",
+      "item": [
+        {
+          "name": "V-10: Fetch Organization by INN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Organization data fetched from Kontur', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('name');",
+                  "    pm.expect(jsonData).to.have.property('inn');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/organization/fetch-by-inn?inn=7700000062",
+              "host": ["{{apiBase}}"],
+              "path": ["organization", "fetch-by-inn"],
+              "query": [
+                {
+                  "key": "inn",
+                  "value": "7700000062",
+                  "description": "ИНН организации (10 или 12 цифр)"
+                }
+              ]
+            },
+            "description": "V-10: Подтягивание данных организации по ИНН через Kontur API. Интеграция с внешним сервисом."
+          },
+          "response": []
+        },
+        {
+          "name": "V-27: Deactivate Organization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenProvider}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/admin/provider/organization/{{organizationId}}/deactivate",
+              "host": ["{{apiBase}}"],
+              "path": ["admin", "provider", "organization", "{{organizationId}}", "deactivate"]
+            },
+            "description": "V-27: Деактивация организации провайдером. Устанавливает isActive=false. Только для провайдеров."
+          },
+          "response": []
+        },
+        {
+          "name": "V-48: Upload Invoice (DOC/DOCX/XLS/XLSX)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 201', function () {",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test('File uploaded successfully', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Инвойс в формате PDF, DOC, DOCX, XLS или XLSX"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{apiBase}}/file-store/upload/invoice",
+              "host": ["{{apiBase}}"],
+              "path": ["file-store", "upload", "invoice"]
+            },
+            "description": "V-48: Загрузка инвойса в форматах DOC, DOCX, XLS, XLSX (в дополнение к PDF). Валидация форматов реализована."
+          },
+          "response": []
+        },
+        {
+          "name": "V-37: Update Invoice HS Codes (Multiple)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('HS Codes updated', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('invoices');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenUser}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codes\": [\"1234567890\", \"0987654321\"],\n  \"invoiceUuid\": \"invoice-uuid-here\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/form-payment/{{formPaymentId}}/invoice/hs-codes",
+              "host": ["{{apiBase}}"],
+              "path": ["form-payment", "{{formPaymentId}}", "invoice", "hs-codes"]
+            },
+            "description": "V-37: Обновление множественных кодов ТН ВЭД для инвойса. Поддерживает массив hsCodes в каждом инвойсе."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Low - Auth & Account",
+      "item": [
+        {
+          "name": "V-05-01: Create User with Multiple Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('User has multiple roles', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('roles');",
+                  "    pm.expect(jsonData.roles).to.be.an('array');",
+                  "    pm.expect(jsonData.roles.length).to.be.above(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenRoot}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test-multi-role@fea360.local\",\n  \"password\": \"TestMultiRole123!\",\n  \"fullName\": \"Test Multi Role User\",\n  \"roles\": [\"manager\", \"provider\"]\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/admin/account",
+              "host": ["{{apiBase}}"],
+              "path": ["admin", "account"]
+            },
+            "description": "V-05-01: Создание пользователя с множественными ролями (мультироль). Поддержка массива roles в схеме Account."
+          },
+          "response": []
+        },
+        {
+          "name": "V-05-02: Start Impersonation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.token) {",
+                  "        pm.collectionVariables.set('impersonationToken', jsonData.token);",
+                  "        console.log('Impersonation token saved');",
+                  "    }",
+                  "}",
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authTokenRoot}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"target-user-id-here\"\n}"
+            },
+            "url": {
+              "raw": "{{apiBase}}/admin/auth/impersonate",
+              "host": ["{{apiBase}}"],
+              "path": ["admin", "auth", "impersonate"]
+            },
+            "description": "V-05-02: Начало имперсонации пользователя администратором. Возвращает токен для работы от имени другого пользователя."
+          },
+          "response": []
+        },
+        {
+          "name": "V-05-02: End Impersonation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{impersonationToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/admin/auth/end-impersonation",
+              "host": ["{{apiBase}}"],
+              "path": ["admin", "auth", "end-impersonation"]
+            },
+            "description": "V-05-02: Завершение имперсонации. Завершает сессию имперсонации и возвращает контроль администратору."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('API is alive', function () {",
+                  "    pm.response.to.be.ok;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBase}}/fea360/swagger",
+              "host": [
+                "{{apiBase}}"
+              ],
+              "path": [
+                "fea360",
+                "swagger"
+              ]
+            },
+            "description": "⚠️ **НЕ РАБОТАЕТ в браузере** из-за HSTS, но должен вернуть 200 через Postman/curl"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+
