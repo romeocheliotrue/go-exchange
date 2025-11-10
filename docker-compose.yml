@@ -1,0 +1,80 @@
+
+volumes:
+  redis_data:
+  mongo_data:
+  minio_data:
+
+services:
+  redis:
+    image: redis:latest
+    container_name: fea_go_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes:
+      - redis_data:/data
+
+  mongodb:
+    image: mongo:latest
+    container_name: fea_go_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: fea360
+    volumes:
+      - mongo_data:/data/db
+    command: mongod --noauth
+
+  nats:
+    image: nats:latest
+    container_name: fea_go_nats
+    restart: unless-stopped
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+      - "6222:6222"
+
+  minio:
+    image: minio/minio:latest
+    container_name: fea_go_minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fea360_backend_go
+    restart: unless-stopped
+    ports:
+      - "30001:30001"
+    environment:
+      - PORT=30001
+      - MONGODB_URL=mongodb://mongodb:27017/fea360
+      - REDIS_URL=redis://redis:6379
+      - NATS_URL=nats://nats:4222
+      - BASE_URL=http://localhost:30001
+      - S3_ENDPOINT=http://minio:9000
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin
+      - BUCKET_NAME=fea360-dev
+      - JWT_SECRET=change-me-in-prod
+      - ACCESS_TOKEN_EXPIRES_IN=30m
+      - REFRESH_TOKEN_EXPIRES_IN=30d
+      - CONNECTION_TOKEN_EXPIRES_IN=1m
+    depends_on:
+      - mongodb
+      - redis
+      - nats
+      - minio
+
